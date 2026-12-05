@@ -22,18 +22,15 @@ namespace _Project.Scripts
         [SerializeField] private UIManager _uiManager;
         [SerializeField] private TimeManager _timeManager;
         private Timer _spawnTimer;
+        private Timer _waveDelayTimer;
         private SpawnCounter _spawnCounter;
+        private WaveProgression _waveProgression;
 
         private WaveState _state;
 
-        private int _maxWaves;
-        private int _enemiesPerWave;
         private float _spawnTime;
         private int _waveDelay;
-        private int _addEnemies;
-
-        private float _waveEndTime;
-        private int _waveNumber = 1;
+        
         private bool _isWin;
 
         public event Action OnWavesEnded;
@@ -41,15 +38,17 @@ namespace _Project.Scripts
         public event Action OnEnemiesInWaveChanged;
         public event Action OnCurrentWaveChanged;
 
-        public int MaxWaves => _maxWaves;
-        public int EnemiesPerWave => _enemiesPerWave;
-        public int WaveNumber => _waveNumber;
+        public int MaxWaves => _waveProgression.MaxWaves;
+        public int EnemiesPerWave => _waveProgression.EnemiesPerWave;
+        public int CurrentWave => _waveProgression.CurrentWave;
 
         private void Start()
         {
-            _addEnemies = _progressManager.GetAddEnemiesProgress();
-            _maxWaves = _progressManager.GetMaxWavesProgress();
-            _enemiesPerWave = _progressManager.GetEnemiesPerWaveProgress();
+            _waveProgression = new WaveProgression(
+                _progressManager.GetMaxWavesProgress(),
+                _progressManager.GetEnemiesPerWaveProgress(),
+                _progressManager.GetAddEnemiesProgress());
+            
             OnEnemiesInWaveChanged?.Invoke();
 
             _spawnTime = _enemyConfig.SpawnTime;
@@ -88,7 +87,7 @@ namespace _Project.Scripts
 
         private void UpdateSpawning()
         {
-            if (_spawnCounter.IsFull(_enemiesPerWave))
+            if (_spawnCounter.IsFull(_waveProgression.EnemiesPerWave))
             {
                 _state = WaveState.WaitingForClear;
                 return;
@@ -105,7 +104,7 @@ namespace _Project.Scripts
         {
             if (_enemyRegistry.Enemies.Count == 0)
             {
-                _waveEndTime = Time.time;
+                _waveDelayTimer = new Timer(_waveDelay);
 
                 OnWaveFinished?.Invoke();
                 _state = WaveState.Pause;
@@ -114,16 +113,16 @@ namespace _Project.Scripts
 
         private void UpdatePause()
         {
-            if (_waveNumber >= _maxWaves)
+            if (_waveProgression.IsWavesEnded())
             {
                 _state = WaveState.Win;
                 OnWavesEnded?.Invoke();
                 return;
             }
 
-            if (Time.time > _waveEndTime + _waveDelay)
+            if (_waveDelayTimer.Tick(Time.deltaTime))
             {
-                _waveNumber++;
+                _waveProgression.AddCurrentWave();
 
                 NextWave();
                 StartWave();
@@ -160,7 +159,7 @@ namespace _Project.Scripts
 
         private void NextWave()
         {
-            _enemiesPerWave += _addEnemies;
+            _waveProgression.RefreshEnemiesPerWave();
             OnEnemiesInWaveChanged?.Invoke();
         }
     }

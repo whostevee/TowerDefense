@@ -90,7 +90,7 @@ namespace _Project.Scripts
 
         private void UpdateWaves()
         {
-            _currentWave = _waveManager.WaveNumber;
+            _currentWave = _waveManager.CurrentWave;
             _maxWaves = _waveManager.MaxWaves;
 
             _textWaves.text = "Waves: " + _currentWave + " / " + _maxWaves;
