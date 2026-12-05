@@ -1,4 +1,5 @@
 using System;
+using _Project.Scripts.Back;
 using UnityEngine;
 
 namespace _Project.Scripts
@@ -20,6 +21,8 @@ namespace _Project.Scripts
         [SerializeField] private EnemySpawner _enemySpawner;
         [SerializeField] private UIManager _uiManager;
         [SerializeField] private TimeManager _timeManager;
+        private Timer _spawnTimer;
+        private SpawnCounter _spawnCounter;
 
         private WaveState _state;
 
@@ -27,10 +30,8 @@ namespace _Project.Scripts
         private int _enemiesPerWave;
         private float _spawnTime;
         private int _waveDelay;
-        private int _spawnedInWave;
         private int _addEnemies;
 
-        private float _nextSpawnTime;
         private float _waveEndTime;
         private int _waveNumber = 1;
         private bool _isWin;
@@ -53,6 +54,8 @@ namespace _Project.Scripts
 
             _spawnTime = _enemyConfig.SpawnTime;
             _waveDelay = _enemyConfig.WaveDelay;
+
+            _spawnCounter = new SpawnCounter();
             
             StartWave();
         }
@@ -85,19 +88,17 @@ namespace _Project.Scripts
 
         private void UpdateSpawning()
         {
-            if (Time.time < _nextSpawnTime)
-            {
-                return;
-            }
-
-            if (_spawnedInWave >= _enemiesPerWave)
+            if (_spawnCounter.IsFull(_enemiesPerWave))
             {
                 _state = WaveState.WaitingForClear;
                 return;
             }
 
+            if (!_spawnTimer.Tick(Time.deltaTime))
+            {
+                return;
+            }
             SpawnNextEnemy();
-            _nextSpawnTime = Time.time + _spawnTime;
         }
 
         private void UpdateWaiting()
@@ -141,9 +142,10 @@ namespace _Project.Scripts
         private void StartWave()
         {
             _isWin = false;
-            _spawnedInWave = 0;
 
-            _nextSpawnTime = Time.time + _spawnTime;
+            _spawnTimer = new Timer(_spawnTime);
+            _spawnCounter.Reset();
+            
             _state = WaveState.Spawning;
 
             OnCurrentWaveChanged?.Invoke();
@@ -153,7 +155,7 @@ namespace _Project.Scripts
         {
             _enemySpawner.Spawn();
 
-            _spawnedInWave++;
+            _spawnCounter.Add();
         }
 
         private void NextWave()
