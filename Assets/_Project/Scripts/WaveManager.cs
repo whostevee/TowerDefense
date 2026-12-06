@@ -6,57 +6,43 @@ namespace _Project.Scripts
 {
     public class WaveManager : MonoBehaviour
     {
-        private enum WaveState
-        {
-            Spawning,
-            WaitingForClear,
-            Pause,
-            Stop,
-            Win
-        }
-
         [SerializeField] private EnemyRegistry _enemyRegistry;
         [SerializeField] private EnemyConfig _enemyConfig;
         [SerializeField] private ProgressManager _progressManager;
         [SerializeField] private EnemySpawner _enemySpawner;
         [SerializeField] private UIManager _uiManager;
         [SerializeField] private TimeManager _timeManager;
-        private Timer _spawnTimer;
-        private Timer _waveDelayTimer;
-        private SpawnCounter _spawnCounter;
-        private WaveProgression _waveProgression;
-
-        private WaveState _state;
+        private WaveLogic _waveLogic;
 
         private float _spawnTime;
-        private int _waveDelay;
-        
-        private bool _isWin;
+        private int _waveDelayTime;
 
         public event Action OnWavesEnded;
         public event Action OnWaveFinished;
         public event Action OnEnemiesInWaveChanged;
         public event Action OnCurrentWaveChanged;
 
-        public int MaxWaves => _waveProgression.MaxWaves;
-        public int EnemiesPerWave => _waveProgression.EnemiesPerWave;
-        public int CurrentWave => _waveProgression.CurrentWave;
+        public int MaxWaves => _waveLogic.MaxWaves;
+        public int EnemiesPerWave => _waveLogic.EnemiesPerWave;
+        public int CurrentWave => _waveLogic.CurrentWave;
 
         private void Start()
         {
-            _waveProgression = new WaveProgression(
+            _spawnTime = _enemyConfig.SpawnTime;
+            _waveDelayTime = _enemyConfig.WaveDelayTime;
+            
+            _waveLogic = new WaveLogic(
                 _progressManager.GetMaxWavesProgress(),
                 _progressManager.GetEnemiesPerWaveProgress(),
-                _progressManager.GetAddEnemiesProgress());
+                _progressManager.GetAddEnemiesProgress(),
+                _spawnTime, _waveDelayTime);
             
+            _waveLogic.OnEnemySpawnRequested += SpawnNextEnemy;
+
             OnEnemiesInWaveChanged?.Invoke();
 
-            _spawnTime = _enemyConfig.SpawnTime;
-            _waveDelay = _enemyConfig.WaveDelay;
-
-            _spawnCounter = new SpawnCounter();
-            
-            StartWave();
+            _waveLogic.StartWave();
+            _waveLogic.OnHasWin += UpdateWin;
         }
 
         private void Update()
@@ -66,101 +52,23 @@ namespace _Project.Scripts
                 return;
             }
             
-            switch (_state)
-            {
-                case WaveState.Spawning:
-                    UpdateSpawning();
-                    break;
-                case WaveState.WaitingForClear:
-                    UpdateWaiting();
-                    break;
-                case WaveState.Pause:
-                    UpdatePause();
-                    break;
-                case WaveState.Stop:
-                    break;
-                case WaveState.Win:
-                    UpdateWin();
-                    break;
-            }
-        }
-
-        private void UpdateSpawning()
-        {
-            if (_spawnCounter.IsFull(_waveProgression.EnemiesPerWave))
-            {
-                _state = WaveState.WaitingForClear;
-                return;
-            }
-
-            if (!_spawnTimer.Tick(Time.deltaTime))
-            {
-                return;
-            }
-            SpawnNextEnemy();
-        }
-
-        private void UpdateWaiting()
-        {
-            if (_enemyRegistry.Enemies.Count == 0)
-            {
-                _waveDelayTimer = new Timer(_waveDelay);
-
-                OnWaveFinished?.Invoke();
-                _state = WaveState.Pause;
-            }
-        }
-
-        private void UpdatePause()
-        {
-            if (_waveProgression.IsWavesEnded())
-            {
-                _state = WaveState.Win;
-                OnWavesEnded?.Invoke();
-                return;
-            }
-
-            if (_waveDelayTimer.Tick(Time.deltaTime))
-            {
-                _waveProgression.AddCurrentWave();
-
-                NextWave();
-                StartWave();
-            }
+            _waveLogic.Tick(Time.deltaTime, _enemyRegistry.HasAliveEnemies());
         }
 
         private void UpdateWin()
         {
-            if (!_isWin)
-            {
-                _progressManager.AdvanceLevel();
-                _isWin = true;
-            }
-        }
-
-        private void StartWave()
-        {
-            _isWin = false;
-
-            _spawnTimer = new Timer(_spawnTime);
-            _spawnCounter.Reset();
-            
-            _state = WaveState.Spawning;
-
-            OnCurrentWaveChanged?.Invoke();
+            _progressManager.AdvanceLevel();
         }
 
         private void SpawnNextEnemy()
         {
             _enemySpawner.Spawn();
-
-            _spawnCounter.Add();
         }
 
-        private void NextWave()
+        private void OnDestroy()
         {
-            _waveProgression.RefreshEnemiesPerWave();
-            OnEnemiesInWaveChanged?.Invoke();
+            _waveLogic.OnEnemySpawnRequested -= SpawnNextEnemy;
+            _waveLogic.OnHasWin -= UpdateWin;
         }
     }
 }

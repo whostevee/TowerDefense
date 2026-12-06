@@ -11,6 +11,11 @@ namespace _Project.Scripts
         [SerializeField] private EnemyRegistry _enemyRegistry;
         [SerializeField] private TimeManager _timeManager;
 
+        private void OnEnable()
+        {
+            
+        }
+
         public void Spawn()
         {
             var enemy = Instantiate(_enemy, _spawnPoint[Random.Range(0, _spawnPoint.Length)].position, Quaternion.identity);

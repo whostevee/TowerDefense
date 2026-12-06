@@ -18,6 +18,11 @@ namespace _Project.Scripts
             _enemies.Add(enemy);
         }
 
+        public bool HasAliveEnemies()
+        {
+            return _enemies.Count > 0;
+        }
+
         private void HandleEnemyDied(Enemy enemy)
         {
             enemy.OnDied -= HandleEnemyDied;

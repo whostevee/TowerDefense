@@ -15,19 +15,15 @@ namespace _Project.Scripts.Back
             _addEnemies = addEnemies;
         }
 
-        public void AddCurrentWave()
+        public void GoToNextWave()
         {
             CurrentWave++;
+            EnemiesPerWave += _addEnemies;
         }
 
         public bool IsWavesEnded()
         {
             return CurrentWave >= MaxWaves;
-        }
-
-        public void RefreshEnemiesPerWave()
-        {
-            EnemiesPerWave += _addEnemies;
         }
     }
 }

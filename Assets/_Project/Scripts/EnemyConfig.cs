@@ -13,6 +13,6 @@ namespace _Project.Scripts
         [field: SerializeField] public int MaxWaves {get; private set;}
         [field: SerializeField] public int EnemiesPerWave {get; private set;}
         [field: SerializeField] public float SpawnTime {get; private set;}
-        [field: SerializeField] public int WaveDelay {get; private set;}
+        [field: SerializeField] public int WaveDelayTime {get; private set;}
     }
 }

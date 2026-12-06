@@ -16,5 +16,5 @@ MonoBehaviour:
   <MaxWaves>k__BackingField: 2
   <BaseEnemiesPerWave>k__BackingField: 1
   <WaveIncrease>k__BackingField: 2
-  <BaseEnemyIncrease>k__BackingField: 2
+  <BaseEnemiesIncrease>k__BackingField: 0
   <AddEnemiesIncrease>k__BackingField: 2
