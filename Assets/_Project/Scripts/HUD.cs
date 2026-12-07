@@ -29,6 +29,8 @@ namespace _Project.Scripts
         private int _towerMaxHealth;
         private int _moneyCount;
 
+        private bool _isValueUpdated;
+
         private void OnEnable()
         {
             _pauseButton.onClick.AddListener(PauseGame);
@@ -49,6 +51,16 @@ namespace _Project.Scripts
             _waveManager.OnCurrentWaveChanged += UpdateWaves;
             
             UpdateTowerHealth(_tower.Health, _tower.MaxHealth);
+        }
+
+        private void Update()
+        {
+            if (!_isValueUpdated)
+            {
+                UpdateEnemies();
+                UpdateWaves();
+                _isValueUpdated = true;
+            }
         }
 
         private void OnDestroy()

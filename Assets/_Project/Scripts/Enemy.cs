@@ -77,11 +77,7 @@ namespace _Project.Scripts
             {
                 _agent.isStopped = true;
                 _animator.speed = 0;
-            }
-            else
-            {
-                _agent.isStopped = false;
-                _animator.speed = 1;
+                return;
             }
 
             if (_target == null)

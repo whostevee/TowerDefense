@@ -30,19 +30,21 @@ namespace _Project.Scripts
         {
             _spawnTime = _enemyConfig.SpawnTime;
             _waveDelayTime = _enemyConfig.WaveDelayTime;
-            
+
             _waveLogic = new WaveLogic(
                 _progressManager.GetMaxWavesProgress(),
                 _progressManager.GetEnemiesPerWaveProgress(),
                 _progressManager.GetAddEnemiesProgress(),
                 _spawnTime, _waveDelayTime);
-            
-            _waveLogic.OnEnemySpawnRequested += SpawnNextEnemy;
 
-            OnEnemiesInWaveChanged?.Invoke();
+            _waveLogic.OnEnemySpawnRequested += SpawnNextEnemy;
+            _waveLogic.OnHasWin += UpdateWin;
+            _waveLogic.OnCurrentWaveChanged += HandleCurrentWaveChanged;
+            _waveLogic.OnWaveFinished += HandleWaveFinished;
+            _waveLogic.OnWavesEnded += HandleWavesEnded;
+            _waveLogic.OnEnemiesInWaveChanged += HandleEnemiesInWaveChanged;
 
             _waveLogic.StartWave();
-            _waveLogic.OnHasWin += UpdateWin;
         }
 
         private void Update()
@@ -51,7 +53,7 @@ namespace _Project.Scripts
             {
                 return;
             }
-            
+
             _waveLogic.Tick(Time.deltaTime, _enemyRegistry.HasAliveEnemies());
         }
 
@@ -65,10 +67,35 @@ namespace _Project.Scripts
             _enemySpawner.Spawn();
         }
 
+
+        private void HandleWavesEnded()
+        {
+            OnWavesEnded?.Invoke();
+        }
+
+        private void HandleWaveFinished()
+        {
+            OnWaveFinished?.Invoke();
+        }
+
+        private void HandleCurrentWaveChanged()
+        {
+            OnCurrentWaveChanged?.Invoke();
+        }
+
+        private void HandleEnemiesInWaveChanged()
+        {
+            OnEnemiesInWaveChanged?.Invoke();
+        }
+
         private void OnDestroy()
         {
             _waveLogic.OnEnemySpawnRequested -= SpawnNextEnemy;
             _waveLogic.OnHasWin -= UpdateWin;
+            _waveLogic.OnWaveFinished -= HandleWaveFinished;
+            _waveLogic.OnWavesEnded -= HandleWavesEnded;
+            _waveLogic.OnEnemiesInWaveChanged -= HandleEnemiesInWaveChanged;
+            _waveLogic.OnCurrentWaveChanged -= HandleCurrentWaveChanged;
         }
     }
 }
