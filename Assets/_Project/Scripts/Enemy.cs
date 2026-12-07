@@ -46,9 +46,9 @@ namespace _Project.Scripts
         {
             _health = new Health(_enemyConfig.EnemyMaxHealth);
             _health.OnDied += Die;
-            
+
             _timer = new Timer(_enemyConfig.EnemyAttackDelay);
-            
+
             var healthBar = GetComponentInChildren<HealthBar>(true);
             if (healthBar != null)
             {
@@ -79,6 +79,9 @@ namespace _Project.Scripts
                 _animator.speed = 0;
                 return;
             }
+
+            _agent.isStopped = false;
+            _animator.speed = 1;
 
             if (_target == null)
             {
@@ -164,7 +167,7 @@ namespace _Project.Scripts
             _animator.SetTrigger(Dead);
 
             OnDied?.Invoke(this);
-            
+
             _health.OnDied -= Die;
 
             Destroy(gameObject, EnemyDestroyTime);

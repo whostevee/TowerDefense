@@ -1,4 +1,4 @@
-using UnityEngine;
+using System;
 
 namespace _Project.Scripts.Back
 {
@@ -39,7 +39,7 @@ namespace _Project.Scripts.Back
         public void TakeAttackSpeedUpgrade()
         {
             ShotDelay -= _towerSettings.ShotDelayUpgradeQuantity;
-            ShotDelay = Mathf.Max(ShotDelay, MaxShotDelayUpgradeNumber);
+            ShotDelay = Math.Max(ShotDelay, MaxShotDelayUpgradeNumber);
         }
     }
 }
