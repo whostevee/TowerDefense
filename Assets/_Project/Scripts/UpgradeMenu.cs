@@ -1,4 +1,5 @@
 using System;
+using _Project.Scripts.Back;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,8 +30,10 @@ namespace _Project.Scripts
         [SerializeField] private TextMeshProUGUI _upgradeHealthText;
         [SerializeField] private TextMeshProUGUI _upgradeSpeedText;
         [SerializeField] private TextMeshProUGUI _upgradeDamageText;
+        
+        private UpgradeLogic _upgradeLogic;
 
-        private int _currentHealthUpgrade;
+        private int CurrentHealthUpgrade => _upgradeLogic.CurrentHealthUpgrade;
         private int _currentShotDelayUpgrade;
         private int _currentDamageUpgrade;
 
@@ -38,10 +41,10 @@ namespace _Project.Scripts
         private int _maxSpeedUpgrade;
         private int _maxDamageUpgrade;
 
-        private int _healthUpgradePrice;
+        //private int _healthUpgradePrice;
         private int _shotDelayUpgradePrice;
         private int _damageUpgradePrice;
-    
+        
         public event Action<UpgradeType> OnTowerUpgraded;
 
         private void OnEnable()
@@ -65,15 +68,19 @@ namespace _Project.Scripts
             _maxSpeedUpgrade = _towerConfig.MaxAttackSpeedUpgrade;
             _maxDamageUpgrade = _towerConfig.MaxDamageUpgrade;
 
-            _healthUpgradePrice = _towerConfig.HealthUpgradePrice;
             _shotDelayUpgradePrice = _towerConfig.AttackSpeedUpgradePrice;
             _damageUpgradePrice = _towerConfig.DamageUpgradePrice;
         }
 
         private void Start()
         {
+            _upgradeLogic = new UpgradeLogic(_moneyManager.Wallet, 
+                _towerConfig.HealthUpgradePrice, _shotDelayUpgradePrice,
+                _damageUpgradePrice);
+            
             _moneyManager.Wallet.OnMoneyChanged += RefreshUI;
             _uiManager.OnUpgradeMenuOpened += RefreshUI;
+            _upgradeLogic.OnHealthUpgradeRequested += HandleUpgradeHealth;
             
             RefreshUI();
         }
@@ -82,6 +89,7 @@ namespace _Project.Scripts
         {
             _moneyManager.Wallet.OnMoneyChanged -= RefreshUI;
             _uiManager.OnUpgradeMenuOpened -= RefreshUI;
+            _upgradeLogic.OnHealthUpgradeRequested -= HandleUpgradeHealth;
         }
     
         private string SetUpgradeText(string name, int currentUpgrade, int maxUpgrade, int price)
@@ -92,11 +100,16 @@ namespace _Project.Scripts
 
         private void TakeHealthUpgrade()
         {
-            _moneyManager.SpendMoney(_healthUpgradePrice);
-            _currentHealthUpgrade++;
-            _healthUpgradePrice = _towerConfig.GetNewHealthPrice(_currentHealthUpgrade);
-            OnTowerUpgraded?.Invoke(UpgradeType.Health);
+            if (!_upgradeLogic.TakeHealthUpgrade())
+            {
+                return;
+            }
             RefreshUI();
+        }
+
+        private void HandleUpgradeHealth()
+        {
+            OnTowerUpgraded?.Invoke(UpgradeType.Health);
         }
 
         private void TakeDamageUpgrade()
@@ -120,13 +133,13 @@ namespace _Project.Scripts
         private void RefreshUI()
         {
             _upgradeHealthText.text =
-                SetUpgradeText(HealthName, _currentHealthUpgrade, _maxHealthUpgrade, _healthUpgradePrice);
-            _upgradeSpeedText.text = SetUpgradeText(AttackSpeedName, _currentShotDelayUpgrade, _maxSpeedUpgrade,
-                _shotDelayUpgradePrice);
+                SetUpgradeText(HealthName, CurrentHealthUpgrade, _maxHealthUpgrade, _upgradeLogic.HealthUpgradePrice);
+            _upgradeSpeedText.text = 
+                SetUpgradeText(AttackSpeedName, _currentShotDelayUpgrade, _maxSpeedUpgrade, _shotDelayUpgradePrice);
             _upgradeDamageText.text =
                 SetUpgradeText(DamageName, _currentDamageUpgrade, _maxDamageUpgrade, _damageUpgradePrice);
         
-            ActivateButton(_upgradeHealthButton, _healthUpgradePrice, _currentHealthUpgrade, _maxHealthUpgrade);
+            ActivateButton(_upgradeHealthButton, _upgradeLogic.HealthUpgradePrice, CurrentHealthUpgrade, _maxHealthUpgrade);
             ActivateButton(_upgradeAttackSpeedButton, _shotDelayUpgradePrice, _currentShotDelayUpgrade, _maxSpeedUpgrade);
             ActivateButton(_upgradeDamageButton, _damageUpgradePrice, _currentDamageUpgrade, _maxDamageUpgrade);
         }

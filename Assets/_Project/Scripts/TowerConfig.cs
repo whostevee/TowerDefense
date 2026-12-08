@@ -33,11 +33,7 @@ namespace _Project.Scripts
             return Mathf.CeilToInt(raw / Rounding) * Rounding;
         }
     
-        public int GetNewHealthPrice(int currentLevel)
-        {
-            float raw = HealthUpgradePrice * Mathf.Pow(HealthMultiplier, currentLevel);
-            return Mathf.CeilToInt(raw / Rounding) * Rounding;
-        }
+       
     
         public int GetNewAttackSpeedPrice(int currentLevel)
         {

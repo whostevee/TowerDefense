@@ -13,14 +13,15 @@ namespace _Project.Scripts.Back
             OnMoneyChanged?.Invoke();
         }
         
-        public void SpendMoney(int price)
+        public bool SpendMoney(int price)
         {
             if (Money < price)
             {
-                return;
+                return false;
             }
             Money -= price;
             OnMoneyChanged?.Invoke();
+            return true;
         }
     }
 }
