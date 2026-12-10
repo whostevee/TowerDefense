@@ -167,7 +167,7 @@ namespace _Project.Scripts
                 case UpgradeMenu.UpgradeType.Health:
                     _towerUpgrades.TakeHealthUpgrade();
                     break;
-                case UpgradeMenu.UpgradeType.AttackSpeed:
+                case UpgradeMenu.UpgradeType.ShotDelay:
                     _towerUpgrades.TakeAttackSpeedUpgrade();
                     _attackTimer.Delay = _towerUpgrades.ShotDelay;
                     break;

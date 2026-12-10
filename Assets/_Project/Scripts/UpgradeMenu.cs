@@ -11,7 +11,7 @@ namespace _Project.Scripts
         public enum UpgradeType
         {
             Health,
-            AttackSpeed,
+            ShotDelay,
             Damage
         }
     
@@ -34,23 +34,15 @@ namespace _Project.Scripts
         private UpgradeLogic _upgradeLogic;
 
         private int CurrentHealthUpgrade => _upgradeLogic.CurrentHealthUpgrade;
-        private int _currentShotDelayUpgrade;
-        private int _currentDamageUpgrade;
+        private int CurrentShotDelayUpgrade => _upgradeLogic.CurrentShotDelayUpgrade;
+        private int CurrentDamageUpgrade  => _upgradeLogic.CurrentDamageUpgrade;
 
-        private int _maxHealthUpgrade;
-        private int _maxSpeedUpgrade;
-        private int _maxDamageUpgrade;
-
-        //private int _healthUpgradePrice;
-        private int _shotDelayUpgradePrice;
-        private int _damageUpgradePrice;
-        
         public event Action<UpgradeType> OnTowerUpgraded;
 
         private void OnEnable()
         {
             _upgradeHealthButton.onClick.AddListener(TakeHealthUpgrade);
-            _upgradeAttackSpeedButton.onClick.AddListener(TakeAttackSpeedUpgrade);
+            _upgradeAttackSpeedButton.onClick.AddListener(TakeShotDelayUpgrade);
             _upgradeDamageButton.onClick.AddListener(TakeDamageUpgrade);
             
         }
@@ -58,29 +50,35 @@ namespace _Project.Scripts
         private void OnDisable()
         {
             _upgradeHealthButton.onClick.RemoveListener(TakeHealthUpgrade);
-            _upgradeAttackSpeedButton.onClick.RemoveListener(TakeAttackSpeedUpgrade);
+            _upgradeAttackSpeedButton.onClick.RemoveListener(TakeShotDelayUpgrade);
             _upgradeDamageButton.onClick.RemoveListener(TakeDamageUpgrade);
-        }
-
-        private void Awake()
-        {
-            _maxHealthUpgrade = _towerConfig.MaxHealthUpgrade;
-            _maxSpeedUpgrade = _towerConfig.MaxAttackSpeedUpgrade;
-            _maxDamageUpgrade = _towerConfig.MaxDamageUpgrade;
-
-            _shotDelayUpgradePrice = _towerConfig.AttackSpeedUpgradePrice;
-            _damageUpgradePrice = _towerConfig.DamageUpgradePrice;
         }
 
         private void Start()
         {
-            _upgradeLogic = new UpgradeLogic(_moneyManager.Wallet, 
-                _towerConfig.HealthUpgradePrice, _shotDelayUpgradePrice,
-                _damageUpgradePrice);
+            var settings = new UpgradeSettings()
+            {
+                BaseHealthUpgradePrice = _towerConfig.HealthUpgradePrice,
+                HealthUpgradePrice = _towerConfig.HealthUpgradePrice,
+
+                BaseShotDelayUpgradePrice = _towerConfig.ShotDelayUpgradePrice,
+                ShotDelayUpgradePrice = _towerConfig.ShotDelayUpgradePrice,
+
+                BaseDamageUpgradePrice = _towerConfig.DamageUpgradePrice,
+                DamageUpgradePrice = _towerConfig.DamageUpgradePrice,
+
+                MaxHealthUpgrade = _towerConfig.MaxHealthUpgrade,
+                MaxDamageUpgrade = _towerConfig.MaxDamageUpgrade,
+                MaxShotDelayUpgrade = _towerConfig.MaxShotDelayUpgrade
+            };
+            
+            _upgradeLogic = new UpgradeLogic(_moneyManager.Wallet, settings);
             
             _moneyManager.Wallet.OnMoneyChanged += RefreshUI;
             _uiManager.OnUpgradeMenuOpened += RefreshUI;
-            _upgradeLogic.OnHealthUpgradeRequested += HandleUpgradeHealth;
+            _upgradeLogic.OnHealthUpgraded += HandleHealthUpgrade;
+            _upgradeLogic.OnDamageUpgraded += HandelDamageUpgrade;
+            _upgradeLogic.OnShotDelayUpgraded += HandelShotDelayUpgrade;
             
             RefreshUI();
         }
@@ -89,7 +87,9 @@ namespace _Project.Scripts
         {
             _moneyManager.Wallet.OnMoneyChanged -= RefreshUI;
             _uiManager.OnUpgradeMenuOpened -= RefreshUI;
-            _upgradeLogic.OnHealthUpgradeRequested -= HandleUpgradeHealth;
+            _upgradeLogic.OnHealthUpgraded -= HandleHealthUpgrade;
+            _upgradeLogic.OnDamageUpgraded -= HandelDamageUpgrade;
+            _upgradeLogic.OnShotDelayUpgraded -= HandelShotDelayUpgrade;
         }
     
         private string SetUpgradeText(string name, int currentUpgrade, int maxUpgrade, int price)
@@ -107,47 +107,58 @@ namespace _Project.Scripts
             RefreshUI();
         }
 
-        private void HandleUpgradeHealth()
+        private void HandleHealthUpgrade()
         {
             OnTowerUpgraded?.Invoke(UpgradeType.Health);
         }
 
         private void TakeDamageUpgrade()
         {
-            _moneyManager.SpendMoney(_damageUpgradePrice);
-            _currentDamageUpgrade++;
-            _damageUpgradePrice = _towerConfig.GetNewDamagePrice(_currentDamageUpgrade);
-            OnTowerUpgraded?.Invoke(UpgradeType.Damage);
+            if (!_upgradeLogic.TakeDamageUpgrade())
+            {
+                return;
+            }
             RefreshUI();
         }
 
-        private void TakeAttackSpeedUpgrade()
+        private void HandelDamageUpgrade()
         {
-            _moneyManager.SpendMoney(_shotDelayUpgradePrice);
-            _currentShotDelayUpgrade++;
-            _shotDelayUpgradePrice = _towerConfig.GetNewAttackSpeedPrice(_currentShotDelayUpgrade);
-            OnTowerUpgraded?.Invoke(UpgradeType.AttackSpeed);
+            OnTowerUpgraded?.Invoke(UpgradeType.Damage);
+        }
+
+        private void TakeShotDelayUpgrade()
+        {
+            if (!_upgradeLogic.TakeShotDelayUpgrade())
+            {
+                return;
+            }
             RefreshUI();
+        }
+
+        private void HandelShotDelayUpgrade()
+        {
+            OnTowerUpgraded?.Invoke(UpgradeType.ShotDelay);
         }
 
         private void RefreshUI()
         {
             _upgradeHealthText.text =
-                SetUpgradeText(HealthName, CurrentHealthUpgrade, _maxHealthUpgrade, _upgradeLogic.HealthUpgradePrice);
+                SetUpgradeText(HealthName, CurrentHealthUpgrade, _upgradeLogic.MaxHealthUpgrade, _upgradeLogic.HealthUpgradePrice);
             _upgradeSpeedText.text = 
-                SetUpgradeText(AttackSpeedName, _currentShotDelayUpgrade, _maxSpeedUpgrade, _shotDelayUpgradePrice);
+                SetUpgradeText(AttackSpeedName, CurrentShotDelayUpgrade, _upgradeLogic.MaxSpeedUpgrade, 
+                    _upgradeLogic.ShotDelayUpgradePrice);
             _upgradeDamageText.text =
-                SetUpgradeText(DamageName, _currentDamageUpgrade, _maxDamageUpgrade, _damageUpgradePrice);
+                SetUpgradeText(DamageName, CurrentDamageUpgrade, _upgradeLogic.MaxDamageUpgrade, _upgradeLogic.DamageUpgradePrice);
         
-            ActivateButton(_upgradeHealthButton, _upgradeLogic.HealthUpgradePrice, CurrentHealthUpgrade, _maxHealthUpgrade);
-            ActivateButton(_upgradeAttackSpeedButton, _shotDelayUpgradePrice, _currentShotDelayUpgrade, _maxSpeedUpgrade);
-            ActivateButton(_upgradeDamageButton, _damageUpgradePrice, _currentDamageUpgrade, _maxDamageUpgrade);
+            ActivateButton(_upgradeHealthButton, _upgradeLogic.HealthUpgradePrice, CurrentHealthUpgrade, _upgradeLogic.MaxHealthUpgrade);
+            ActivateButton(_upgradeAttackSpeedButton, _upgradeLogic.ShotDelayUpgradePrice, CurrentShotDelayUpgrade, _upgradeLogic.MaxSpeedUpgrade);
+            ActivateButton(_upgradeDamageButton, _upgradeLogic.DamageUpgradePrice, CurrentDamageUpgrade, _upgradeLogic.MaxDamageUpgrade);
         }
 
         private void ActivateButton(Button button, int upgradePrice, int currentUpgrade, int maxUpgrade)
         {
             button.interactable = false;
-            if (_moneyManager.Money >= upgradePrice && currentUpgrade < maxUpgrade)
+            if (_upgradeLogic.CheckActive(upgradePrice, currentUpgrade, maxUpgrade))
             {
                 button.interactable = true;
             }

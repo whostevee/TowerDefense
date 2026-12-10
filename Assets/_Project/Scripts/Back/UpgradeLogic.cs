@@ -2,51 +2,103 @@ using System;
 
 namespace _Project.Scripts.Back
 {
+    public struct UpgradeSettings
+    {
+        public int BaseHealthUpgradePrice;
+        public int HealthUpgradePrice;
+
+        public int BaseShotDelayUpgradePrice;
+        public int ShotDelayUpgradePrice;
+
+        public int BaseDamageUpgradePrice;
+        public int DamageUpgradePrice;
+
+        public int MaxHealthUpgrade;
+        public int MaxShotDelayUpgrade;
+        public int MaxDamageUpgrade;
+    }
+
     public class UpgradeLogic
     {
         private const float DamageMultiplier = 3f;
         private const float HealthMultiplier = 2f;
-        private const float AttackSpeedMultiplier = 3.5f;
+        private const float ShotDelayMultiplier = 3.5f;
         private const int Rounding = 10;
-        
+
         private readonly Wallet _wallet;
-        
-        private int _currentHealthUpgrade;
-        private int _currentShotDelayUpgrade;
-        private int _currentDamageUpgrade;
+        private UpgradeSettings _upgradeSettings;
 
-        private int _maxHealthUpgrade;
-        private int _maxSpeedUpgrade;
-        private int _maxDamageUpgrade;
+        public int MaxHealthUpgrade { get; private set; }
+        public int MaxSpeedUpgrade { get; private set; }
+        public int MaxDamageUpgrade { get; private set; }
 
-        private int _healthUpgradePrice;
-        private int _shotDelayUpgradePrice;
-        private int _damageUpgradePrice;
-        
-        public int CurrentHealthUpgrade { get => _currentHealthUpgrade; }
-        public int HealthUpgradePrice { get => _healthUpgradePrice; }
+        private readonly int _baseHealthUpgradePrice;
+        private readonly int _baseShotDelayUpgradePrice;
+        private readonly int _baseDamageUpgradePrice;
 
-        public event Action OnHealthUpgradeRequested;
+        public int CurrentHealthUpgrade { get; private set; }
+        public int CurrentShotDelayUpgrade { get; private set; }
+        public int CurrentDamageUpgrade { get; private set; }
 
-        public UpgradeLogic(Wallet wallet, int healthUpgradePrice, 
-            int shotDelayUpgradePrice, int damageUpgradePrice)
+        public int HealthUpgradePrice { get; private set; }
+        public int ShotDelayUpgradePrice { get; private set; }
+        public int DamageUpgradePrice { get; private set; }
+
+        public event Action OnHealthUpgraded;
+        public event Action OnShotDelayUpgraded;
+        public event Action OnDamageUpgraded;
+
+        public UpgradeLogic(Wallet wallet, UpgradeSettings upgradeSettings)
         {
             _wallet = wallet;
-            _healthUpgradePrice = healthUpgradePrice;
-            _shotDelayUpgradePrice = shotDelayUpgradePrice;
-            _damageUpgradePrice = damageUpgradePrice;
+            _baseHealthUpgradePrice = upgradeSettings.BaseHealthUpgradePrice;
+            _baseShotDelayUpgradePrice = upgradeSettings.BaseShotDelayUpgradePrice;
+            _baseDamageUpgradePrice = upgradeSettings.BaseDamageUpgradePrice;
+
+            HealthUpgradePrice = upgradeSettings.HealthUpgradePrice;
+            ShotDelayUpgradePrice = upgradeSettings.ShotDelayUpgradePrice;
+            DamageUpgradePrice = upgradeSettings.DamageUpgradePrice;
         }
 
         public bool TakeHealthUpgrade()
         {
-            if (!_wallet.SpendMoney(_healthUpgradePrice))
+            if (!_wallet.SpendMoney(HealthUpgradePrice))
             {
                 return false;
             }
-            _currentHealthUpgrade++;
-            _healthUpgradePrice = GetNewPrice(_healthUpgradePrice,
-                _currentHealthUpgrade, HealthMultiplier);
-            OnHealthUpgradeRequested?.Invoke();
+
+            CurrentHealthUpgrade++;
+            HealthUpgradePrice = GetNewPrice(_baseHealthUpgradePrice,
+                CurrentHealthUpgrade, HealthMultiplier);
+            OnHealthUpgraded?.Invoke();
+            return true;
+        }
+
+        public bool TakeShotDelayUpgrade()
+        {
+            if (!_wallet.SpendMoney(ShotDelayUpgradePrice))
+            {
+                return false;
+            }
+
+            CurrentShotDelayUpgrade++;
+            ShotDelayUpgradePrice = GetNewPrice(_baseShotDelayUpgradePrice,
+                CurrentShotDelayUpgrade, ShotDelayMultiplier);
+            OnShotDelayUpgraded?.Invoke();
+            return true;
+        }
+
+        public bool TakeDamageUpgrade()
+        {
+            if (!_wallet.SpendMoney(DamageUpgradePrice))
+            {
+                return false;
+            }
+
+            CurrentDamageUpgrade++;
+            DamageUpgradePrice = GetNewPrice(_baseDamageUpgradePrice,
+                CurrentDamageUpgrade, DamageMultiplier);
+            OnDamageUpgraded?.Invoke();
             return true;
         }
 
@@ -54,6 +106,17 @@ namespace _Project.Scripts.Back
         {
             var raw = typeUpgradePrice * Math.Pow(multiplier, currentLevel);
             return (int)Math.Ceiling(raw / Rounding) * Rounding;
+        }
+
+        public bool CheckActive(int upgradePrice, int currentUpgrade, int maxUpgrade)
+        {
+            bool isActive = false;
+            if (_wallet.Money >= upgradePrice && currentUpgrade < maxUpgrade)
+            {
+                isActive = true;
+            }
+
+            return isActive;
         }
     }
 }
