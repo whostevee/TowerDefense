@@ -145,20 +145,20 @@ namespace _Project.Scripts
             _upgradeHealthText.text =
                 SetUpgradeText(HealthName, CurrentHealthUpgrade, _upgradeLogic.MaxHealthUpgrade, _upgradeLogic.HealthUpgradePrice);
             _upgradeSpeedText.text = 
-                SetUpgradeText(AttackSpeedName, CurrentShotDelayUpgrade, _upgradeLogic.MaxSpeedUpgrade, 
+                SetUpgradeText(AttackSpeedName, CurrentShotDelayUpgrade, _upgradeLogic.MaxShotDelayUpgrade, 
                     _upgradeLogic.ShotDelayUpgradePrice);
             _upgradeDamageText.text =
                 SetUpgradeText(DamageName, CurrentDamageUpgrade, _upgradeLogic.MaxDamageUpgrade, _upgradeLogic.DamageUpgradePrice);
         
-            ActivateButton(_upgradeHealthButton, _upgradeLogic.HealthUpgradePrice, CurrentHealthUpgrade, _upgradeLogic.MaxHealthUpgrade);
-            ActivateButton(_upgradeAttackSpeedButton, _upgradeLogic.ShotDelayUpgradePrice, CurrentShotDelayUpgrade, _upgradeLogic.MaxSpeedUpgrade);
-            ActivateButton(_upgradeDamageButton, _upgradeLogic.DamageUpgradePrice, CurrentDamageUpgrade, _upgradeLogic.MaxDamageUpgrade);
+            ActivateButton(_upgradeHealthButton, _upgradeLogic.CanBuyHealthUpgrade());
+            ActivateButton(_upgradeAttackSpeedButton, _upgradeLogic.CanBuyShotDelayUpgrade());
+            ActivateButton(_upgradeDamageButton, _upgradeLogic.CanBuyDamageUpgrade());
         }
 
-        private void ActivateButton(Button button, int upgradePrice, int currentUpgrade, int maxUpgrade)
+        private void ActivateButton(Button button, bool canBuy)
         {
             button.interactable = false;
-            if (_upgradeLogic.CheckActive(upgradePrice, currentUpgrade, maxUpgrade))
+            if (canBuy)
             {
                 button.interactable = true;
             }
