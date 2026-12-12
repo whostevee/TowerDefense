@@ -9,7 +9,7 @@ namespace _Project.Scripts
         private int _currentLevel;
         private Progress _progress;
 
-        private void Start()
+        private void Awake()
         {
             _currentLevel = PlayerPrefs.GetInt("Level", 0);
 
