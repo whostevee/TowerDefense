@@ -5392,10 +5392,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveManager
   _enemyRegistry: {fileID: 1006703882}
-  _enemyConfig: {fileID: 11400000, guid: 886b9803d3b5747ebae8f2cff7f98bbd, type: 2}
+  _progressConfig: {fileID: 11400000, guid: d810bb62a63f4456a85387af2a573f83, type: 2}
   _progressManager: {fileID: 406062359}
   _enemySpawner: {fileID: 443188088}
-  _uiManager: {fileID: 1520427686}
   _timeManager: {fileID: 1554736126}
 --- !u!4 &495887568
 Transform:
@@ -20926,6 +20925,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Project.Scripts.MoneyManager
   _enemyRegistry: {fileID: 1006703882}
+  _progressConfig: {fileID: 11400000, guid: d810bb62a63f4456a85387af2a573f83, type: 2}
 --- !u!4 &1928641779
 Transform:
   m_ObjectHideFlags: 0
