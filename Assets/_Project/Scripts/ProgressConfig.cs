@@ -11,5 +11,9 @@ namespace _Project.Scripts
         [field: SerializeField] public int WaveIncrease { get; private set; }
         [field: SerializeField] public int BaseEnemiesIncrease { get; private set; }
         [field: SerializeField] public int AddEnemiesIncrease { get; private set; }
+        [field: SerializeField] public float SpawnTime { get; private set; }
+        [field: SerializeField] public int WaveDelayTime { get; private set; }
+        [field: SerializeField] public int RewardForKill { get; private set; }
+        
     }
 }

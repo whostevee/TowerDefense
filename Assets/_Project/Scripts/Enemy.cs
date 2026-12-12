@@ -161,6 +161,10 @@ namespace _Project.Scripts
 
         private void Die()
         {
+            if (_isDead)
+            {
+                return;
+            }
             _isDead = true;
             _agent.isStopped = true;
 

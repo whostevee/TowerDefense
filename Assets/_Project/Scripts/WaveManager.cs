@@ -7,10 +7,9 @@ namespace _Project.Scripts
     public class WaveManager : MonoBehaviour
     {
         [SerializeField] private EnemyRegistry _enemyRegistry;
-        [SerializeField] private EnemyConfig _enemyConfig;
+        [SerializeField] private ProgressConfig _progressConfig;
         [SerializeField] private ProgressManager _progressManager;
         [SerializeField] private EnemySpawner _enemySpawner;
-        [SerializeField] private UIManager _uiManager;
         [SerializeField] private TimeManager _timeManager;
         private WaveLogic _waveLogic;
 
@@ -28,8 +27,8 @@ namespace _Project.Scripts
 
         private void Start()
         {
-            _spawnTime = _enemyConfig.SpawnTime;
-            _waveDelayTime = _enemyConfig.WaveDelayTime;
+            _spawnTime = _progressConfig.SpawnTime;
+            _waveDelayTime = _progressConfig.WaveDelayTime;
 
             _waveLogic = new WaveLogic(
                 _progressManager.GetMaxWavesProgress(),

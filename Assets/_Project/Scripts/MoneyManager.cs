@@ -6,9 +6,8 @@ namespace _Project.Scripts
 {
     public class MoneyManager : MonoBehaviour
     {
-        private const int RewardForKill = 10;
-        
         [SerializeField] private EnemyRegistry _enemyRegistry;
+        [SerializeField] private ProgressConfig _progressConfig;
         
         public Wallet Wallet {get; private set;}
         public int Money => Wallet.Money;
@@ -27,14 +26,9 @@ namespace _Project.Scripts
             _enemyRegistry.OnEnemyDied -= HandleEnemyDied;
         }
 
-        public void SpendMoney(int amount)
-        {
-            Wallet.SpendMoney(amount);
-        }
-
         private void HandleEnemyDied()
         {
-            Wallet.AddMoney(RewardForKill);
+            Wallet.AddMoney(_progressConfig.RewardForKill);
         }
     }
 }

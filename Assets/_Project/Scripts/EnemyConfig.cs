@@ -9,7 +9,6 @@ namespace _Project.Scripts
         [field: SerializeField] public float EnemySpeed {get; private set;}
         [field: SerializeField] public int EnemyDamage {get; private set;}
         [field: SerializeField] public int EnemyAttackDelay {get; private set;}
-        [field: SerializeField] public float SpawnTime {get; private set;}
-        [field: SerializeField] public int WaveDelayTime {get; private set;}
+       
     }
 }

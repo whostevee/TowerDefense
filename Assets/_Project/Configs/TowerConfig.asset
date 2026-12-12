@@ -21,7 +21,7 @@ MonoBehaviour:
   <ShotDelayUpgradeQuantity>k__BackingField: 0.5
   <DamageUpgradeQuantity>k__BackingField: 25
   <MaxDamageUpgrade>k__BackingField: 3
-  <MaxShotDelayUpgrade>k__BackingField: 0
+  <MaxShotDelayUpgrade>k__BackingField: 3
   <MaxHealthUpgrade>k__BackingField: 3
   <DamageUpgradePrice>k__BackingField: 10
   <HealthUpgradePrice>k__BackingField: 10
