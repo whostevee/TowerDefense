@@ -5,8 +5,8 @@ namespace _Project.Scripts.Back
     public class Statistics
     {
         public int WavesSurvived { get; private set; }
-        public int TotalEnemyKilled { get; private set; }
-        public int CurrentWaveDiedEnemies { get; private set; }
+        public int TotalEnemiesKilled { get; private set; }
+        public int EnemiesKilledThisWave { get; private set; }
 
         public event Action OnEnemyValueChanged;
 
@@ -15,16 +15,16 @@ namespace _Project.Scripts.Back
             WavesSurvived++;
         }
 
-        public void UpdateDiedEnemies()
+        public void UpdateEnemyKills()
         {
-            TotalEnemyKilled++;
-            CurrentWaveDiedEnemies++;
+            TotalEnemiesKilled++;
+            EnemiesKilledThisWave++;
             OnEnemyValueChanged?.Invoke();
         }
 
         public void ClearCurrentDiedEnemies()
         {
-            CurrentWaveDiedEnemies = 0;
+            EnemiesKilledThisWave = 0;
             OnEnemyValueChanged?.Invoke();
         }
     }

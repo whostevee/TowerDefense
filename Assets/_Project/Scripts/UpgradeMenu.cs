@@ -77,8 +77,8 @@ namespace _Project.Scripts
             _moneyManager.Wallet.OnMoneyChanged += RefreshUI;
             _uiManager.OnUpgradeMenuOpened += RefreshUI;
             _upgradeLogic.OnHealthUpgraded += HandleHealthUpgrade;
-            _upgradeLogic.OnDamageUpgraded += HandelDamageUpgrade;
-            _upgradeLogic.OnShotDelayUpgraded += HandelShotDelayUpgrade;
+            _upgradeLogic.OnDamageUpgraded += HandleDamageUpgrade;
+            _upgradeLogic.OnShotDelayUpgraded += HandleShotDelayUpgrade;
             
             RefreshUI();
         }
@@ -88,8 +88,8 @@ namespace _Project.Scripts
             _moneyManager.Wallet.OnMoneyChanged -= RefreshUI;
             _uiManager.OnUpgradeMenuOpened -= RefreshUI;
             _upgradeLogic.OnHealthUpgraded -= HandleHealthUpgrade;
-            _upgradeLogic.OnDamageUpgraded -= HandelDamageUpgrade;
-            _upgradeLogic.OnShotDelayUpgraded -= HandelShotDelayUpgrade;
+            _upgradeLogic.OnDamageUpgraded -= HandleDamageUpgrade;
+            _upgradeLogic.OnShotDelayUpgraded -= HandleShotDelayUpgrade;
         }
     
         private string SetUpgradeText(string name, int currentUpgrade, int maxUpgrade, int price)
@@ -121,7 +121,7 @@ namespace _Project.Scripts
             RefreshUI();
         }
 
-        private void HandelDamageUpgrade()
+        private void HandleDamageUpgrade()
         {
             OnTowerUpgraded?.Invoke(UpgradeType.Damage);
         }
@@ -135,7 +135,7 @@ namespace _Project.Scripts
             RefreshUI();
         }
 
-        private void HandelShotDelayUpgrade()
+        private void HandleShotDelayUpgrade()
         {
             OnTowerUpgraded?.Invoke(UpgradeType.ShotDelay);
         }

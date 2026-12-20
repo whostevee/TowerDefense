@@ -115,7 +115,7 @@ namespace _Project.Scripts
         private void ShowStats()
         {
             _statsPanel.SetActive(true);
-            _statsText.text = $"Убито врагов: {_statsManager.TotalEnemyKilled}\n" +
+            _statsText.text = $"Убито врагов: {_statsManager.TotalEnemiesKilled}\n" +
                               $"Пережито волн: {_statsManager.WavesSurvived}";
         }
     }

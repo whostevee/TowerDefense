@@ -11,8 +11,8 @@ namespace _Project.Scripts
         
         public Statistics Statistics {get; private set;}
         
-        public int CurrentWaveDiedEnemies => Statistics.CurrentWaveDiedEnemies;
-        public int TotalEnemyKilled => Statistics.TotalEnemyKilled;
+        public int EnemiesKilledThisWave => Statistics.EnemiesKilledThisWave;
+        public int TotalEnemiesKilled => Statistics.TotalEnemiesKilled;
         public int WavesSurvived => Statistics.WavesSurvived;
 
         private void Awake()
@@ -40,7 +40,7 @@ namespace _Project.Scripts
 
         private void UpdateDiedEnemies()
         {
-            Statistics.UpdateDiedEnemies();
+            Statistics.UpdateEnemyKills();
         }
 
         private void ClearDiedEnemies()

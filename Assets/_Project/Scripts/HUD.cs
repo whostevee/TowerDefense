@@ -94,7 +94,7 @@ namespace _Project.Scripts
 
         private void UpdateEnemies()
         {
-            _diedEnemies = _statsManager.CurrentWaveDiedEnemies;
+            _diedEnemies = _statsManager.EnemiesKilledThisWave;
             _enemiesInWave = _waveManager.EnemiesPerWave;
 
             _textEnemies.text = "Enemies: " + _diedEnemies + " / " + _enemiesInWave;
