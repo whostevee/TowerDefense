@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace _Project.Scripts.Back
 {
@@ -36,7 +37,7 @@ namespace _Project.Scripts.Back
             Damage += _towerSettings.DamageUpgradeQuantity;
         }
 
-        public void TakeAttackSpeedUpgrade()
+        public void TakeShotDelayUpgrade()
         {
             ShotDelay -= _towerSettings.ShotDelayUpgradeQuantity;
             ShotDelay = Math.Max(ShotDelay, MaxShotDelayUpgradeNumber);

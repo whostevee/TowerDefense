@@ -11,10 +11,12 @@ namespace _Project.Scripts
         [SerializeField] private ProgressManager _progressManager;
         [SerializeField] private EnemySpawner _enemySpawner;
         [SerializeField] private TimeManager _timeManager;
+        [SerializeField] private Tower _tower;
         private WaveLogic _waveLogic;
 
         private float _spawnTime;
         private int _waveDelayTime;
+        private bool _isWorkingLogicRunning;
 
         public event Action OnWavesEnded;
         public event Action OnWaveFinished;
@@ -42,13 +44,20 @@ namespace _Project.Scripts
             _waveLogic.OnWaveFinished += HandleWaveFinished;
             _waveLogic.OnWavesEnded += HandleWavesEnded;
             _waveLogic.OnEnemiesInWaveChanged += HandleEnemiesInWaveChanged;
+            _tower.OnTowerDestroyed += StopWaveLogic;
 
             _waveLogic.StartWave();
+            _isWorkingLogicRunning = true;
         }
 
         private void Update()
         {
             if (_timeManager.IsPaused)
+            {
+                return;
+            }
+
+            if (!_isWorkingLogicRunning)
             {
                 return;
             }
@@ -87,6 +96,11 @@ namespace _Project.Scripts
             OnEnemiesInWaveChanged?.Invoke();
         }
 
+        private void StopWaveLogic()
+        {
+            _isWorkingLogicRunning = false;
+        }
+
         private void OnDestroy()
         {
             _waveLogic.OnEnemySpawnRequested -= SpawnNextEnemy;
@@ -95,6 +109,7 @@ namespace _Project.Scripts
             _waveLogic.OnWavesEnded -= HandleWavesEnded;
             _waveLogic.OnEnemiesInWaveChanged -= HandleEnemiesInWaveChanged;
             _waveLogic.OnCurrentWaveChanged -= HandleCurrentWaveChanged;
+            _tower.OnTowerDestroyed -= StopWaveLogic;
         }
     }
 }

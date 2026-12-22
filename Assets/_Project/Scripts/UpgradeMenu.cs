@@ -24,7 +24,7 @@ namespace _Project.Scripts
         [SerializeField] private MoneyManager _moneyManager;
 
         [SerializeField] private Button _upgradeHealthButton;
-        [SerializeField] private Button _upgradeAttackSpeedButton;
+        [SerializeField] private Button _upgradeShotDelayButton;
         [SerializeField] private Button _upgradeDamageButton;
 
         [SerializeField] private TextMeshProUGUI _upgradeHealthText;
@@ -42,7 +42,7 @@ namespace _Project.Scripts
         private void OnEnable()
         {
             _upgradeHealthButton.onClick.AddListener(TakeHealthUpgrade);
-            _upgradeAttackSpeedButton.onClick.AddListener(TakeShotDelayUpgrade);
+            _upgradeShotDelayButton.onClick.AddListener(TakeShotDelayUpgrade);
             _upgradeDamageButton.onClick.AddListener(TakeDamageUpgrade);
             
         }
@@ -50,7 +50,7 @@ namespace _Project.Scripts
         private void OnDisable()
         {
             _upgradeHealthButton.onClick.RemoveListener(TakeHealthUpgrade);
-            _upgradeAttackSpeedButton.onClick.RemoveListener(TakeShotDelayUpgrade);
+            _upgradeShotDelayButton.onClick.RemoveListener(TakeShotDelayUpgrade);
             _upgradeDamageButton.onClick.RemoveListener(TakeDamageUpgrade);
         }
 
@@ -151,7 +151,7 @@ namespace _Project.Scripts
                 SetUpgradeText(DamageName, CurrentDamageUpgrade, _upgradeLogic.MaxDamageUpgrade, _upgradeLogic.DamageUpgradePrice);
         
             ActivateButton(_upgradeHealthButton, _upgradeLogic.CanBuyHealthUpgrade());
-            ActivateButton(_upgradeAttackSpeedButton, _upgradeLogic.CanBuyShotDelayUpgrade());
+            ActivateButton(_upgradeShotDelayButton, _upgradeLogic.CanBuyShotDelayUpgrade());
             ActivateButton(_upgradeDamageButton, _upgradeLogic.CanBuyDamageUpgrade());
         }
 
