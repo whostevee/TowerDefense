@@ -67,11 +67,8 @@ namespace _Project.Scripts.Back
         {
             if (CanBuyHealthUpgrade())
             {
-                if (!_wallet.SpendMoney(HealthUpgradePrice))
-                {
-                    return false;
-                }
-                
+                _wallet.SpendMoney(HealthUpgradePrice);
+
                 CurrentHealthUpgrade++;
                 HealthUpgradePrice = GetNewPrice(_baseHealthUpgradePrice,
                     CurrentHealthUpgrade, HealthMultiplier);
@@ -86,11 +83,8 @@ namespace _Project.Scripts.Back
         {
             if (CanBuyShotDelayUpgrade())
             {
-                if (!_wallet.SpendMoney(ShotDelayUpgradePrice))
-                {
-                    return false;
-                }
-                
+                _wallet.SpendMoney(ShotDelayUpgradePrice);
+
                 CurrentShotDelayUpgrade++;
                 ShotDelayUpgradePrice = GetNewPrice(_baseShotDelayUpgradePrice,
                     CurrentShotDelayUpgrade, ShotDelayMultiplier);
@@ -105,11 +99,8 @@ namespace _Project.Scripts.Back
         {
             if (CanBuyDamageUpgrade())
             {
-                if (!_wallet.SpendMoney(DamageUpgradePrice))
-                {
-                    return false;
-                }
-                
+                _wallet.SpendMoney(DamageUpgradePrice);
+
                 CurrentDamageUpgrade++;
                 DamageUpgradePrice = GetNewPrice(_baseDamageUpgradePrice,
                     CurrentDamageUpgrade, DamageMultiplier);
@@ -128,30 +119,23 @@ namespace _Project.Scripts.Back
 
         public bool CanBuyHealthUpgrade()
         {
-            bool canBuy = false;
-            if (_wallet.Money >= HealthUpgradePrice && CurrentHealthUpgrade < MaxHealthUpgrade)
-            {
-                canBuy = true;
-            }
-
-            return canBuy;
+            return CanBuy(HealthUpgradePrice, CurrentHealthUpgrade, MaxHealthUpgrade);
         }
-
 
         public bool CanBuyShotDelayUpgrade()
         {
-            bool canBuy = false;
-            if (_wallet.Money >= ShotDelayUpgradePrice && CurrentShotDelayUpgrade < MaxShotDelayUpgrade)
-            {
-                canBuy = true;
-            }
-
-            return canBuy;
+            return CanBuy(ShotDelayUpgradePrice, CurrentShotDelayUpgrade, MaxShotDelayUpgrade);
         }
+
         public bool CanBuyDamageUpgrade()
         {
+            return CanBuy(DamageUpgradePrice, CurrentDamageUpgrade, MaxDamageUpgrade);
+        }
+        
+        private bool CanBuy(int upgradePrice, int currentUpgrade, int maxUpgrade)
+        {
             bool canBuy = false;
-            if (_wallet.Money >= DamageUpgradePrice && CurrentDamageUpgrade < MaxDamageUpgrade)
+            if (_wallet.Money >= upgradePrice && currentUpgrade < maxUpgrade)
             {
                 canBuy = true;
             }
