@@ -14,7 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameConfig
   <EnemyMaxHealth>k__BackingField: 100
   <EnemySpeed>k__BackingField: 2
-  <EnemyDamage>k__BackingField: 5
+  <EnemyDamage>k__BackingField: 1
   <EnemyAttackDelay>k__BackingField: 2
-  <SpawnTime>k__BackingField: 1
-  <WaveDelayTime>k__BackingField: 1

@@ -3522,7 +3522,7 @@ MonoBehaviour:
   _uiManager: {fileID: 1520427686}
   _moneyManager: {fileID: 1928641778}
   _upgradeHealthButton: {fileID: 888921298}
-  _upgradeAttackSpeedButton: {fileID: 497700974}
+  _upgradeShotDelayButton: {fileID: 0}
   _upgradeDamageButton: {fileID: 1988653057}
   _upgradeHealthText: {fileID: 1995748853}
   _upgradeSpeedText: {fileID: 866861999}
@@ -5396,6 +5396,7 @@ MonoBehaviour:
   _progressManager: {fileID: 406062359}
   _enemySpawner: {fileID: 443188088}
   _timeManager: {fileID: 1554736126}
+  _tower: {fileID: 1771625985}
 --- !u!4 &495887568
 Transform:
   m_ObjectHideFlags: 0

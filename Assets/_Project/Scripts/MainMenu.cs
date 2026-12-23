@@ -6,7 +6,7 @@ namespace _Project.Scripts
 {
    public class MainMenu : MonoBehaviour
    {
-      private const string SceneName = "_TowerDefense";
+      private const string SceneName = "TowerDefense";
       [SerializeField] private Button _startGameButton;
 
       private void OnEnable()

@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: TowerConfig
   m_EditorClassIdentifier: Assembly-CSharp::TowerConfig
   <TowerMaxHealth>k__BackingField: 1000
-  <TowerDamage>k__BackingField: 25
+  <TowerDamage>k__BackingField: 100
   <TowerAttackRange>k__BackingField: 8
   <TowerShotDelay>k__BackingField: 1
   <ProjectileSpeed>k__BackingField: 5
   <HealthUpgradeQuantity>k__BackingField: 100
-  <ShotDelayUpgradeQuantity>k__BackingField: 0.5
+  <ShotDelayUpgradeQuantity>k__BackingField: 0.1
   <DamageUpgradeQuantity>k__BackingField: 25
   <MaxDamageUpgrade>k__BackingField: 3
   <MaxShotDelayUpgrade>k__BackingField: 3
