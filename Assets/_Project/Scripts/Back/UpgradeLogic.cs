@@ -65,10 +65,8 @@ namespace _Project.Scripts.Back
 
         public bool TakeHealthUpgrade()
         {
-            if (CanBuyHealthUpgrade())
+            if (TryTakeUpgrade(HealthUpgradePrice, CurrentHealthUpgrade, MaxHealthUpgrade))
             {
-                _wallet.SpendMoney(HealthUpgradePrice);
-
                 CurrentHealthUpgrade++;
                 HealthUpgradePrice = GetNewPrice(_baseHealthUpgradePrice,
                     CurrentHealthUpgrade, HealthMultiplier);
@@ -79,12 +77,11 @@ namespace _Project.Scripts.Back
             return false;
         }
 
+
         public bool TakeShotDelayUpgrade()
         {
-            if (CanBuyShotDelayUpgrade())
+            if (TryTakeUpgrade(ShotDelayUpgradePrice, CurrentShotDelayUpgrade, MaxShotDelayUpgrade))
             {
-                _wallet.SpendMoney(ShotDelayUpgradePrice);
-
                 CurrentShotDelayUpgrade++;
                 ShotDelayUpgradePrice = GetNewPrice(_baseShotDelayUpgradePrice,
                     CurrentShotDelayUpgrade, ShotDelayMultiplier);
@@ -97,14 +94,23 @@ namespace _Project.Scripts.Back
 
         public bool TakeDamageUpgrade()
         {
-            if (CanBuyDamageUpgrade())
+            if (TryTakeUpgrade(DamageUpgradePrice, CurrentDamageUpgrade, MaxDamageUpgrade))
             {
-                _wallet.SpendMoney(DamageUpgradePrice);
-
                 CurrentDamageUpgrade++;
                 DamageUpgradePrice = GetNewPrice(_baseDamageUpgradePrice,
                     CurrentDamageUpgrade, DamageMultiplier);
                 OnDamageUpgraded?.Invoke();
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryTakeUpgrade(int upgradePrice, int currentUpgrade, int maxUpgrade)
+        {
+            if (CanBuy(upgradePrice, currentUpgrade, maxUpgrade))
+            {
+                _wallet.SpendMoney(upgradePrice);
                 return true;
             }
 
@@ -131,7 +137,7 @@ namespace _Project.Scripts.Back
         {
             return CanBuy(DamageUpgradePrice, CurrentDamageUpgrade, MaxDamageUpgrade);
         }
-        
+
         private bool CanBuy(int upgradePrice, int currentUpgrade, int maxUpgrade)
         {
             bool canBuy = false;
